@@ -1,0 +1,79 @@
+# Checks the types of every change. A push to main also deploys the bot, if the secret SCRAIDS_TOKEN is set.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+    paths: ["bot/**", "package-lock.json", ".github/workflows/deploy.yml"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check types
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+
+  deploy:
+    name: Deploy
+    needs: check
+    # Never for a pull request: its code must not get near the token
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # One deployment at a time. The newest commit replaces the one that waits
+    concurrency:
+      group: deploy
+    steps:
+      - name: Look for the token
+        id: token
+        env:
+          SCRAIDS_TOKEN: ${{ secrets.SCRAIDS_TOKEN }}
+        run: |
+          if [ -n "$SCRAIDS_TOKEN" ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Nothing was deployed: the secret SCRAIDS_TOKEN is not set. See \"Automatic deployment\" in README.md."
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.token.outputs.found
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.token.outputs.found
+        with:
+          node-version: 24
+          cache: npm
+      - if: steps.token.outputs.found
+        run: npm ci
+      - name: Make the draft equal to the folder "bot" and check it
+        if: steps.token.outputs.found
+        env:
+          SCRAIDS_TOKEN: ${{ secrets.SCRAIDS_TOKEN }}
+          SCRAIDS_BOT: ${{ vars.SCRAIDS_BOT }}
+        run: npx scraids push --replace ${SCRAIDS_BOT:+--bot "$SCRAIDS_BOT"}
+      - name: Deploy
+        if: steps.token.outputs.found
+        env:
+          SCRAIDS_TOKEN: ${{ secrets.SCRAIDS_TOKEN }}
+        run: |
+          status=0
+          npx scraids deploy --note "Commit ${GITHUB_SHA::7}" || status=$?
+          if [ "$status" = 3 ]; then
+            echo "::notice::The version is saved. It goes live when you approve it on the website."
+            exit 0
+          fi
+          exit "$status"

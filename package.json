@@ -1,0 +1,21 @@
+{
+  "name": "scraids-starter",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "postinstall": "node scripts/types.mjs",
+    "types": "node scripts/types.mjs",
+    "check": "tsc",
+    "simulate": "scraids simulate",
+    "push": "scraids push --replace",
+    "deploy": "scraids deploy"
+  },
+  "devDependencies": {
+    "@scraids/cli": "^1.1.0",
+    "typescript": "^7.1.2"
+  }
+}

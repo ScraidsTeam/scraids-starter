@@ -1,0 +1,6 @@
+{
+  "home": "fortress_15x15",
+  "people": 5,
+  "stock": { "wood": 4000, "stone": 4000, "metal": 2000 },
+  "attack": "never"
+}

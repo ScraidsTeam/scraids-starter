@@ -1,0 +1,5 @@
+node_modules/
+# Downloaded by `npm install`
+/sdk.d.ts
+# Written by `scraids push`: which bot this folder belongs to
+/bot/.scraids.json
