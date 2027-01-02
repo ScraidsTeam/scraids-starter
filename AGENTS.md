@@ -4,7 +4,8 @@ This project is a bot for Scraids, a raiding and survival game played with code.
 
 ## Before you write code
 
-- Read <https://docs.scraids.com/start.md>. It explains jobs, the plan file and the most common mistakes.
+- Read <https://docs.scraids.com/start.md>. It explains the steps and the plan file.
+- Read <https://docs.scraids.com/code.md>. It lists every job, the common calls and the most common mistakes.
 - Look up functions and names in `sdk.d.ts`, or at <https://docs.scraids.com/llms.txt>. Do not guess them.
 - `README.md` lists the files and the commands of this project.
 
